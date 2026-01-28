@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/28 14:13:41 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/28 14:38:05 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,15 +19,15 @@ void	*ft_cooldown(void	*arg)
 	data = (t_thread_data *) arg;
 	printf("COOLDOWN\n");
 	usleep(data->av.d_cool);
-    pthread_mutex_lock(&data->m1->mutex);
-    data->m1->ready = 1;
-    // pthread_cond_broadcast(&data->m1->cond);
-    pthread_mutex_unlock(&data->m1->mutex);
-    pthread_mutex_lock(&data->m2->mutex);
-    data->m2->ready = 1;
-    // pthread_cond_broadcast(&data->m2->cond);
-    pthread_mutex_unlock(&data->m2->mutex);
-	return NULL;
+	pthread_mutex_lock(&data->m1->mutex);
+	data->m1->ready = 1;
+	// pthread_cond_broadcast(&data->m1->cond);
+	pthread_mutex_unlock(&data->m1->mutex);
+	pthread_mutex_lock(&data->m2->mutex);
+	data->m2->ready = 1;
+	// pthread_cond_broadcast(&data->m2->cond);
+	pthread_mutex_unlock(&data->m2->mutex);
+	return (NULL);
 }
 
 long	ft_calculate_time(struct timeval start)
@@ -44,8 +44,10 @@ long	ft_calculate_time(struct timeval start)
 
 int	is_everyone_done(int num_coders, int req, int *completed)
 {
-	int i = 0;
-	while(i < num_coders)
+	int	i;
+
+	i = 0;
+	while (i < num_coders)
 	{
 		if (completed[i] < req)
 			return (0);
@@ -57,14 +59,13 @@ int	is_everyone_done(int num_coders, int req, int *completed)
 void	*thread_func(void *arg)
 {
 	t_thread_data	*data;
+	pthread_t		cooldown;
 	int				i;
-	// int				comp;
 	t_av			av;
 
 	data = (t_thread_data *) arg;
 	i = data->id;
 	av = data->av;
-	// comp < atoi(argv[6]);
 	while (!is_everyone_done(av.num_cod, av.req, (data->completed)))
 	{
 		pthread_mutex_lock(&(data->m1->mutex));
@@ -75,7 +76,7 @@ void	*thread_func(void *arg)
 			pthread_mutex_unlock(&(data->m2->mutex));
 			pthread_mutex_unlock(&(data->m1->mutex));
 			usleep(500);
-        	continue;
+			continue ;
 		}
 		printf("%ld %d has taken a dongle\n", ft_calculate_time(data->start), i);
 		printf("%ld %d has taken a dongle\n", ft_calculate_time(data->start), i);
@@ -95,8 +96,6 @@ void	*thread_func(void *arg)
 		printf("FINISHED COMP\n");
 		pthread_mutex_unlock(&(data->m2->mutex));
 		pthread_mutex_unlock(&(data->m1->mutex));
-		// ft_cooldown(data, av.d_cool);
-		pthread_t cooldown;
 		pthread_create(&cooldown, NULL, ft_cooldown, data);
 		printf("%ld %d is debugging\n", ft_calculate_time(data->start), i);
 		usleep(av.t_debug * 1000);
@@ -106,21 +105,16 @@ void	*thread_func(void *arg)
 	return (NULL);
 }
 
-pthread_t	*threads_creation(t_thread_data	*data,
+pthread_t	*threads_creation(t_thread_data	*data, int *completed,
 								t_mutex_cooldown *mutexes, t_av av)
 {
 	int				i;
 	pthread_t		*threads;
 	struct timeval	start;
-	int				*completed;
 
 	i = 0;
 	gettimeofday(&start, NULL);
 	threads = malloc(sizeof(pthread_t) * av.num_cod);
-	//
-	completed = malloc(sizeof(int) * av.num_cod);
-	memset(completed, 0, av.num_cod);
-	//
 	while (i < av.num_cod)
 	{
 		data[i].id = i + 1;
@@ -150,12 +144,16 @@ void	ft_setup(t_av av)
 	t_thread_data		*data;
 	int					i;
 	pthread_cond_t		*countdown_cond;
+	int					*completed;
 
 	mutexes = malloc(sizeof(t_mutex_cooldown) * av.num_cod);
 	data = malloc(sizeof(t_thread_data) * av.num_cod);
 	countdown_cond = malloc(sizeof(pthread_cond_t) * av.num_cod);
-	if (!mutexes || !data || !countdown_cond)
+	completed = malloc(sizeof(int) * av.num_cod);
+	memset(completed, 0, av.num_cod * sizeof(int));
+	if (!mutexes || !data || !countdown_cond || !completed)
 		return ;
+	memset(completed, 0, av.num_cod);
 	i = 0;
 	while (i < av.num_cod)
 	{
@@ -170,14 +168,14 @@ void	ft_setup(t_av av)
 		mutexes[i].cond = countdown_cond[i];
 		i++;
 	}
-	threads = threads_creation(data, mutexes, av);
+	threads = threads_creation(data, completed, mutexes, av);
 	i = 0;
 	while (i < av.num_cod)
 	{
 		pthread_join(threads[i], NULL);
 		i++;
 	}
-	return (free(threads), free(mutexes), free(data), free(countdown_cond));
+	return (free(threads), free(mutexes), free(data), free(countdown_cond), free(completed));
 }
 
 t_av	ft_init_av(char **argv)
@@ -185,9 +183,9 @@ t_av	ft_init_av(char **argv)
 	t_av	av;
 
 	av.num_cod = atoi(argv[1]);
-	av.t_burn= atoi(argv[2]);
+	av.t_burn = atoi(argv[2]);
 	av.t_comp = atoi(argv[3]);
-	av.t_debug= atoi(argv[4]);
+	av.t_debug = atoi(argv[4]);
 	av.t_refac = atoi(argv[5]);
 	av.req = atoi(argv[6]);
 	av.d_cool = atoi(argv[7]);

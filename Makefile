@@ -6,7 +6,7 @@
 #    By: monasser <monasser@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/01/27 15:04:07 by monasser          #+#    #+#              #
-#    Updated: 2026/01/27 15:04:08 by monasser         ###   ########.fr        #
+#    Updated: 2026/01/28 14:18:24 by monasser         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -26,6 +26,12 @@ $(NAME): $(OBJS)
 	$(CC) $(CFLAGS) -o $(NAME) $(OBJS)
 
 all: $(NAME)
+
+run:
+	./codexion 4 4 2000 3000 4000 2 1000 4
+
+run-val:
+	valgrind --leak-check=full ./codexion 4 4 2000 3000 4000 2 1000 4
 
 clean:
 	rm -rf $(OBJS)
