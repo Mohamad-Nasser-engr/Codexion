@@ -6,25 +6,28 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/28 11:43:51 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/28 14:13:41 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	ft_cooldown(t_thread_data *data, int cooldown)
+void	*ft_cooldown(void	*arg)
 {
+	t_thread_data	*data;
+
+	data = (t_thread_data *) arg;
 	printf("COOLDOWN\n");
-	usleep(cooldown);
+	usleep(data->av.d_cool);
     pthread_mutex_lock(&data->m1->mutex);
     data->m1->ready = 1;
-    pthread_cond_broadcast(&data->m1->cond);
+    // pthread_cond_broadcast(&data->m1->cond);
     pthread_mutex_unlock(&data->m1->mutex);
-
     pthread_mutex_lock(&data->m2->mutex);
     data->m2->ready = 1;
-    pthread_cond_broadcast(&data->m2->cond);
+    // pthread_cond_broadcast(&data->m2->cond);
     pthread_mutex_unlock(&data->m2->mutex);
+	return NULL;
 }
 
 long	ft_calculate_time(struct timeval start)
@@ -39,18 +42,30 @@ long	ft_calculate_time(struct timeval start)
 	return (sec + usec);
 }
 
+int	is_everyone_done(int num_coders, int req, int *completed)
+{
+	int i = 0;
+	while(i < num_coders)
+	{
+		if (completed[i] < req)
+			return (0);
+		i++;
+	}
+	return (1);
+}
+
 void	*thread_func(void *arg)
 {
 	t_thread_data	*data;
 	int				i;
-	int				comp;
-	char			**argv;
+	// int				comp;
+	t_av			av;
 
 	data = (t_thread_data *) arg;
 	i = data->id;
-	comp = 0;
-	argv = data->argv;
-	while (comp < atoi(argv[6]))
+	av = data->av;
+	// comp < atoi(argv[6]);
+	while (!is_everyone_done(av.num_cod, av.req, (data->completed)))
 	{
 		pthread_mutex_lock(&(data->m1->mutex));
 		pthread_mutex_lock(&(data->m2->mutex));
@@ -65,40 +80,56 @@ void	*thread_func(void *arg)
 		printf("%ld %d has taken a dongle\n", ft_calculate_time(data->start), i);
 		printf("%ld %d has taken a dongle\n", ft_calculate_time(data->start), i);
 		printf("%ld %d is compiling\n", ft_calculate_time(data->start), i);
-		usleep(atoi(argv[3]) * 1000);
+		usleep(av.t_comp * 1000);
 		data->m1->ready = 0;
 		data->m2->ready = 0;
-		comp++;
+		//
+		(data->completed)[i-1]++;
+		int j = 0;
+		while (j < av.num_cod)
+		{
+			printf("COMPLETED %d\n:", (data->completed)[j]);
+			j++;
+		}
+		//
 		printf("FINISHED COMP\n");
 		pthread_mutex_unlock(&(data->m2->mutex));
 		pthread_mutex_unlock(&(data->m1->mutex));
-		ft_cooldown(data, atoi(argv[7]));
+		// ft_cooldown(data, av.d_cool);
+		pthread_t cooldown;
+		pthread_create(&cooldown, NULL, ft_cooldown, data);
 		printf("%ld %d is debugging\n", ft_calculate_time(data->start), i);
-		usleep(atoi(argv[4]) * 1000);
+		usleep(av.t_debug * 1000);
 		printf("%ld %d  is refactoring\n", ft_calculate_time(data->start), i);
-		usleep(atoi(argv[5]) * 1000);
+		usleep(av.t_refac * 1000);
 	}
 	return (NULL);
 }
 
-pthread_t	*threads_creation(int num_coders, t_thread_data	*data,
-								t_mutex_cooldown *mutexes, char **argv)
+pthread_t	*threads_creation(t_thread_data	*data,
+								t_mutex_cooldown *mutexes, t_av av)
 {
 	int				i;
 	pthread_t		*threads;
 	struct timeval	start;
+	int				*completed;
 
 	i = 0;
 	gettimeofday(&start, NULL);
-	threads = malloc(sizeof(pthread_t) * num_coders);
-	while (i < num_coders)
+	threads = malloc(sizeof(pthread_t) * av.num_cod);
+	//
+	completed = malloc(sizeof(int) * av.num_cod);
+	memset(completed, 0, av.num_cod);
+	//
+	while (i < av.num_cod)
 	{
 		data[i].id = i + 1;
-		data[i].argv = argv;
+		data[i].av = av;
 		data[i].start = start;
+		data[i].completed = completed;
 		if (i == 0)
 		{
-			data[i].m1 = &mutexes[num_coders - 1];
+			data[i].m1 = &mutexes[av.num_cod - 1];
 			data[i].m2 = &mutexes[0];
 		}
 		else
@@ -112,38 +143,36 @@ pthread_t	*threads_creation(int num_coders, t_thread_data	*data,
 	return (threads);
 }
 
-void	ft_setup(char **argv)
+void	ft_setup(t_av av)
 {
-	int					num_coders;
 	pthread_t			*threads;
 	t_mutex_cooldown	*mutexes;
 	t_thread_data		*data;
 	int					i;
 	pthread_cond_t		*countdown_cond;
 
-	num_coders = atoi(argv[1]);
-	mutexes = malloc(sizeof(t_mutex_cooldown) * num_coders);
-	data = malloc(sizeof(t_thread_data) * num_coders);
-	countdown_cond = malloc(sizeof(pthread_cond_t) * num_coders);
+	mutexes = malloc(sizeof(t_mutex_cooldown) * av.num_cod);
+	data = malloc(sizeof(t_thread_data) * av.num_cod);
+	countdown_cond = malloc(sizeof(pthread_cond_t) * av.num_cod);
 	if (!mutexes || !data || !countdown_cond)
 		return ;
 	i = 0;
-	while (i < num_coders)
+	while (i < av.num_cod)
 	{
 		pthread_cond_init(&countdown_cond[i], NULL);
 		i++;
 	}
 	i = 0;
-	while (i < num_coders)
+	while (i < av.num_cod)
 	{
 		pthread_mutex_init(&mutexes[i].mutex, NULL);
 		mutexes[i].ready = 1;
 		mutexes[i].cond = countdown_cond[i];
 		i++;
 	}
-	threads = threads_creation(num_coders, data, mutexes, argv);
+	threads = threads_creation(data, mutexes, av);
 	i = 0;
-	while (i < num_coders)
+	while (i < av.num_cod)
 	{
 		pthread_join(threads[i], NULL);
 		i++;
@@ -151,16 +180,34 @@ void	ft_setup(char **argv)
 	return (free(threads), free(mutexes), free(data), free(countdown_cond));
 }
 
+t_av	ft_init_av(char **argv)
+{
+	t_av	av;
+
+	av.num_cod = atoi(argv[1]);
+	av.t_burn= atoi(argv[2]);
+	av.t_comp = atoi(argv[3]);
+	av.t_debug= atoi(argv[4]);
+	av.t_refac = atoi(argv[5]);
+	av.req = atoi(argv[6]);
+	av.d_cool = atoi(argv[7]);
+	av.sch = argv[8];
+	return (av);
+}
+
 int	main(int argc, char **argv)
 {
+	t_av	av;
+
 	if (argc == 9)
 	{
-		if (atoi(argv[1]) <= 1)
+		av = ft_init_av(argv);
+		if (av.num_cod <= 1)
 		{
 			write(1, "Error: Not enough Coders/Dongles", 27);
 			return (0);
 		}
-		ft_setup(argv);
+		ft_setup(av);
 	}
 	else
 		write(1, "Error: Not enough arguments", 27);

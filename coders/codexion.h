@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:07:42 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/27 16:16:22 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/28 13:30:54 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,18 @@
 # include <pthread.h>
 # include <stdlib.h>
 # include <sys/time.h>
+# include <string.h>
+
+typedef struct s_av {
+	int		num_cod;
+	int		t_burn;
+	int		t_comp;
+	int		t_debug;
+	int		t_refac;
+	int		req;
+	int		d_cool;
+	char	*sch;
+}	t_av;
 
 typedef struct s_mutex_cooldown {
 	pthread_mutex_t	mutex;
@@ -29,8 +41,9 @@ typedef struct s_thread_data {
 	int					id;
 	t_mutex_cooldown	*m1;
 	t_mutex_cooldown	*m2;
-	char				**argv;
+	t_av				av;
 	struct timeval		start;
+	int					*completed;
 }	t_thread_data;
 
 #endif
