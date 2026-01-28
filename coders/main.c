@@ -6,26 +6,26 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/27 15:58:21 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/28 11:43:51 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-// void	ft_cooldown(t_thread_data *data, int cooldown)
-// {
-// 	usleep(cooldown);
-// 	printf("COOLDOWN\n");
-//     pthread_mutex_lock(&data->m1->mutex);
-//     data->m1->ready = 1;
-//     pthread_cond_broadcast(&data->m1->cond);
-//     pthread_mutex_unlock(&data->m1->mutex);
+void	ft_cooldown(t_thread_data *data, int cooldown)
+{
+	printf("COOLDOWN\n");
+	usleep(cooldown);
+    pthread_mutex_lock(&data->m1->mutex);
+    data->m1->ready = 1;
+    pthread_cond_broadcast(&data->m1->cond);
+    pthread_mutex_unlock(&data->m1->mutex);
 
-//     pthread_mutex_lock(&data->m2->mutex);
-//     data->m2->ready = 1;
-//     pthread_cond_broadcast(&data->m2->cond);
-//     pthread_mutex_unlock(&data->m2->mutex);
-// }
+    pthread_mutex_lock(&data->m2->mutex);
+    data->m2->ready = 1;
+    pthread_cond_broadcast(&data->m2->cond);
+    pthread_mutex_unlock(&data->m2->mutex);
+}
 
 long	ft_calculate_time(struct timeval start)
 {
@@ -54,22 +54,25 @@ void	*thread_func(void *arg)
 	{
 		pthread_mutex_lock(&(data->m1->mutex));
 		pthread_mutex_lock(&(data->m2->mutex));
-		// while (!(data->m1->ready) || !(data->m2->ready))
-		// {
-		// 	printf("STILL ON COOLDOWN %d \n", i);
-		// 	pthread_cond_wait(&(data->m1->cond), &(data->m1->mutex));
-		// 	pthread_cond_wait(&(data->m2->cond), &(data->m2->mutex));
-		// }
+		if (!(data->m1->ready) || !(data->m2->ready))
+		{
+			printf("STILL ON COOLDOWN %d \n", i);
+			pthread_mutex_unlock(&(data->m2->mutex));
+			pthread_mutex_unlock(&(data->m1->mutex));
+			usleep(500);
+        	continue;
+		}
 		printf("%ld %d has taken a dongle\n", ft_calculate_time(data->start), i);
 		printf("%ld %d has taken a dongle\n", ft_calculate_time(data->start), i);
 		printf("%ld %d is compiling\n", ft_calculate_time(data->start), i);
 		usleep(atoi(argv[3]) * 1000);
-		// data->m1->ready = 0;
-		// data->m2->ready = 0;
+		data->m1->ready = 0;
+		data->m2->ready = 0;
 		comp++;
+		printf("FINISHED COMP\n");
 		pthread_mutex_unlock(&(data->m2->mutex));
 		pthread_mutex_unlock(&(data->m1->mutex));
-		//ft_cooldown(data, atoi(argv[7]));
+		ft_cooldown(data, atoi(argv[7]));
 		printf("%ld %d is debugging\n", ft_calculate_time(data->start), i);
 		usleep(atoi(argv[4]) * 1000);
 		printf("%ld %d  is refactoring\n", ft_calculate_time(data->start), i);
