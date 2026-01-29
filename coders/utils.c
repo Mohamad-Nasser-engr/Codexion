@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/29 10:28:49 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 10:37:12 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 10:59:58 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,21 @@ static int	is_everyone_done(int num_coders, int req, int *completed)
 		i++;
 	}
 	return (1);
+}
+
+t_av	ft_init_av(char **argv)
+{
+	t_av	av;
+
+	av.num_cod = atoi(argv[1]);
+	av.t_burn = atoi(argv[2]);
+	av.t_comp = atoi(argv[3]);
+	av.t_debug = atoi(argv[4]);
+	av.t_refac = atoi(argv[5]);
+	av.req = atoi(argv[6]);
+	av.d_cool = atoi(argv[7]);
+	av.sch = argv[8];
+	return (av);
 }
 
 void	*ft_cooldown(void	*arg)

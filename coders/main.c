@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 10:29:57 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 11:05:09 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,68 +72,63 @@ pthread_t	*threads_creation(t_thread_data	*data, int *completed,
 	return (threads);
 }
 
-void	ft_setup(t_av av)
+int	ft_set_data(t_code_data	*c_data, t_av av)
 {
-	pthread_t			*threads;
-	pthread_t			*countdown_threads;
-	t_mutex_cooldown	*mutexes;
-	t_thread_data		*data;
-	int					i;
-	pthread_cond_t		*countdown_cond;
-	int					*completed;
-
-	mutexes = malloc(sizeof(t_mutex_cooldown) * av.num_cod);
-	data = malloc(sizeof(t_thread_data) * av.num_cod);
-	countdown_cond = malloc(sizeof(pthread_cond_t) * av.num_cod);
-	completed = malloc(sizeof(int) * av.num_cod);
-	memset(completed, 0, av.num_cod * sizeof(int));
-	if (!mutexes || !data || !countdown_cond || !completed)
-		return ;
-	memset(completed, 0, av.num_cod);
-	i = 0;
-	while (i < av.num_cod)
-	{
-		pthread_cond_init(&countdown_cond[i], NULL);
-		i++;
-	}
-	i = 0;
-	while (i < av.num_cod)
-	{
-		pthread_mutex_init(&mutexes[i].mutex, NULL);
-		mutexes[i].ready = 1;
-		mutexes[i].cond = countdown_cond[i];
-		i++;
-	}
-	threads = threads_creation(data, completed, mutexes, av);
-	countdown_threads = cooldown_threads_creation(data, completed, mutexes, av);
-	i = 0;
-	while (i < av.num_cod)
-	{
-		pthread_join(threads[i], NULL);
-		i++;
-	}
-	i = 0;
-	while (i < av.num_cod)
-	{
-		pthread_join(countdown_threads[i], NULL);
-		i++;
-	}
-	return (free(threads), free(mutexes), free(data), free(countdown_cond), free(completed), free(countdown_threads));
+	c_data->mutexes = malloc(sizeof(t_mutex_cooldown) * av.num_cod);
+	c_data->data = malloc(sizeof(t_thread_data) * av.num_cod);
+	c_data->countdown_cond = malloc(sizeof(pthread_cond_t) * av.num_cod);
+	c_data->completed = malloc(sizeof(int) * av.num_cod);
+	if (!c_data->mutexes || !c_data->data
+		|| !c_data->countdown_cond || !c_data->completed)
+		return (-1);
+	memset(c_data->completed, 0, av.num_cod * sizeof(int));
+	return (0);
 }
 
-t_av	ft_init_av(char **argv)
+void	ft_mutex_cond_setup(t_code_data	*c_data, t_av av)
 {
-	t_av	av;
+	int	i;
 
-	av.num_cod = atoi(argv[1]);
-	av.t_burn = atoi(argv[2]);
-	av.t_comp = atoi(argv[3]);
-	av.t_debug = atoi(argv[4]);
-	av.t_refac = atoi(argv[5]);
-	av.req = atoi(argv[6]);
-	av.d_cool = atoi(argv[7]);
-	av.sch = argv[8];
-	return (av);
+	i = 0;
+	while (i < av.num_cod)
+	{
+		pthread_cond_init(&c_data->countdown_cond[i], NULL);
+		i++;
+	}
+	i = 0;
+	while (i < av.num_cod)
+	{
+		pthread_mutex_init(&c_data->mutexes[i].mutex, NULL);
+		c_data->mutexes[i].ready = 1;
+		c_data->mutexes[i].cond = c_data->countdown_cond[i];
+		i++;
+	}
+}
+
+void	ft_setup(t_av av)
+{
+	int			i;
+	t_code_data	c_data;
+
+	i = ft_set_data(&c_data, av);
+	if (i == -1)
+		return ;
+	ft_mutex_cond_setup(&c_data, av);
+	c_data.threads = threads_creation(c_data.data, c_data.completed, c_data.mutexes, av);
+	c_data.countdown_threads = cooldown_threads_creation(c_data.data, c_data.completed, c_data.mutexes, av);
+	i = 0;
+	while (i < av.num_cod)
+	{
+		pthread_join(c_data.threads[i], NULL);
+		i++;
+	}
+	i = 0;
+	while (i < av.num_cod)
+	{
+		pthread_join(c_data.countdown_threads[i], NULL);
+		i++;
+	}
+	return (free(c_data.threads), free(c_data.mutexes), free(c_data.data), free(c_data.countdown_cond), free(c_data.completed), free(c_data.countdown_threads));
 }
 
 int	main(int argc, char **argv)
