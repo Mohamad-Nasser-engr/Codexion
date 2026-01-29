@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 15:51:27 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 17:21:03 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,12 +15,26 @@
 void	*is_burn(void *arg)
 {
 	t_thread_data	*data;
+	struct timespec	ts;
+	struct timeval  now;
+	int				res;
+	long            target_ms;
 
 	data = (t_thread_data *) arg;
-	while(!is_everyone_done(data->av.num_cod, data->av.req, data->completed) && !*(data->burn))
+	while(!*(data->burn) && !is_everyone_done(data->av.num_cod, data->av.req, data->completed))
 	{
-		// printf(" BURN: %d\n",*(data->burn));
-		printf("%ld %d burned out\n", ft_calculate_time(data->start), data->id);
+		pthread_mutex_lock(&data->burn_mutex);
+		gettimeofday(&now, NULL);
+		target_ms = (now.tv_sec * 1000) + (now.tv_usec / 1000) + data->av.t_burn;
+		ts.tv_sec = target_ms / 1000;
+        ts.tv_nsec = (target_ms % 1000) * 1000000;
+		res = pthread_cond_timedwait(&data->burn_cond, &data->burn_mutex, &ts);
+		if (!*(data->burn) && res == ETIMEDOUT)
+		{
+			*(data->burn) = 1;
+			printf("%ld %d burned out\n", ft_calculate_time(data->start), data->id);
+		}
+		pthread_mutex_unlock(&data->burn_mutex);
 	}
 	
 	return (NULL);
@@ -40,6 +54,8 @@ void	threads_creation(t_code_data *c_data, t_av av)
 		c_data->data[i].start = start;
 		c_data->data[i].completed = c_data->completed;
 		c_data->data[i].burn = c_data->burn;
+		c_data->data->burn_mutex = c_data->burn_mutex[i];
+		c_data->data->burn_cond = c_data->burn_cond[i];
 		if (i == 0)
 			c_data->data[i].m1 = &c_data->mutexes[av.num_cod - 1];
 		else
@@ -61,6 +77,10 @@ int	ft_set_data(t_code_data	*c_data, t_av av)
 	c_data->data = malloc(sizeof(t_thread_data) * av.num_cod);
 	c_data->countdown_cond = malloc(sizeof(pthread_cond_t) * av.num_cod);
 	c_data->completed = malloc(sizeof(int) * av.num_cod);
+	//
+	c_data->burn_mutex = malloc(sizeof(t_mutex_cooldown) * av.num_cod);
+	c_data->burn_cond = malloc(sizeof(pthread_cond_t) * av.num_cod); 
+	//
 	if (!c_data->mutexes || !c_data->data || !c_data->burn_threads
 		|| !c_data->countdown_cond || !c_data->completed
 		|| !c_data->threads || !c_data->countdown_threads)
@@ -77,6 +97,7 @@ void	ft_mutex_cond_setup(t_code_data	*c_data, t_av av)
 	while (i < av.num_cod)
 	{
 		pthread_cond_init(&c_data->countdown_cond[i], NULL);
+		pthread_cond_init(&c_data->burn_cond[i], NULL);
 		i++;
 	}
 	i = 0;
@@ -85,6 +106,9 @@ void	ft_mutex_cond_setup(t_code_data	*c_data, t_av av)
 		pthread_mutex_init(&c_data->mutexes[i].mutex, NULL);
 		c_data->mutexes[i].ready = 1;
 		c_data->mutexes[i].cond = c_data->countdown_cond[i];
+		//
+		pthread_mutex_init(&c_data->burn_mutex[i], NULL);
+		//
 		i++;
 	}
 }
