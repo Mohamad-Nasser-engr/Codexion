@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 14:38:21 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 14:39:38 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,7 +82,6 @@ void	ft_setup(t_av av)
 		return ;
 	ft_mutex_cond_setup(&c_data, av);
 	threads_creation(&c_data, av);
-	cooldown_threads_creation(&c_data, av);
 	i = 0;
 	while (i < av.num_cod)
 	{
