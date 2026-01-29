@@ -6,13 +6,13 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/29 10:28:49 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 13:22:21 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 15:53:47 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static int	is_everyone_done(int num_coders, int req, int *completed)
+int	is_everyone_done(int num_coders, int req, int *completed)
 {
 	int	i;
 
@@ -49,12 +49,12 @@ void	*ft_cooldown(void	*arg)
 	printf("HERE4\n");
 	if (is_everyone_done(data->av.num_cod, data->av.req, data->completed))
 			return (NULL);
-	while (!is_everyone_done(data->av.num_cod, data->av.req, (data->completed)))
+	while (!is_everyone_done(data->av.num_cod, data->av.req, (data->completed)) && !*(data->burn))
 	{
 		pthread_mutex_lock(&data->m1->mutex);
 		while (data->m1->ready == 1
 			&& !is_everyone_done(data->av.num_cod,
-				data->av.req, data->completed))
+				data->av.req, data->completed) && !*(data->burn))
 		{
 			pthread_cond_wait(&data->m1->cond, &data->m1->mutex);
 		}
@@ -67,7 +67,7 @@ void	*ft_cooldown(void	*arg)
 	return (NULL);
 }
 
-static long	ft_calculate_time(struct timeval start)
+long	ft_calculate_time(struct timeval start)
 {
 	struct timeval	current_time;
 	long			sec;
@@ -86,7 +86,7 @@ void	*thread_func(void *arg)
 
 	data = (t_thread_data *) arg;
 	av = data->av;
-	while (!is_everyone_done(av.num_cod, av.req, data->completed))
+	while (!is_everyone_done(av.num_cod, av.req, data->completed) && !*(data->burn))
 	{
 		if (data->id == 1)
 		{
@@ -98,9 +98,9 @@ void	*thread_func(void *arg)
 			pthread_mutex_lock(&(data->m2->mutex));
 			pthread_mutex_lock(&(data->m1->mutex));
 		}
-		while (data->m1->ready == 0 && !is_everyone_done(data->av.num_cod, data->av.req, data->completed))
+		while (data->m1->ready == 0 && !is_everyone_done(data->av.num_cod, data->av.req, data->completed) && !*(data->burn))
 			pthread_cond_wait(&data->m1->cond, &data->m1->mutex);
-		while (data->m2->ready == 0 && !is_everyone_done(data->av.num_cod, data->av.req, data->completed))
+		while (data->m2->ready == 0 && !is_everyone_done(data->av.num_cod, data->av.req, data->completed) && !*(data->burn))
 			pthread_cond_wait(&data->m2->cond, &data->m2->mutex);
 		printf("%ld %d has taken a dongle\n", ft_calculate_time(data->start), data->id);
 		printf("%ld %d has taken a dongle\n", ft_calculate_time(data->start), data->id);

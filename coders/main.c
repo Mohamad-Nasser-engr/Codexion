@@ -6,11 +6,25 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 14:39:38 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 15:51:27 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+void	*is_burn(void *arg)
+{
+	t_thread_data	*data;
+
+	data = (t_thread_data *) arg;
+	while(!is_everyone_done(data->av.num_cod, data->av.req, data->completed) && !*(data->burn))
+	{
+		// printf(" BURN: %d\n",*(data->burn));
+		printf("%ld %d burned out\n", ft_calculate_time(data->start), data->id);
+	}
+	
+	return (NULL);
+}
 
 void	threads_creation(t_code_data *c_data, t_av av)
 {
@@ -25,6 +39,7 @@ void	threads_creation(t_code_data *c_data, t_av av)
 		c_data->data[i].av = av;
 		c_data->data[i].start = start;
 		c_data->data[i].completed = c_data->completed;
+		c_data->data[i].burn = c_data->burn;
 		if (i == 0)
 			c_data->data[i].m1 = &c_data->mutexes[av.num_cod - 1];
 		else
@@ -32,6 +47,7 @@ void	threads_creation(t_code_data *c_data, t_av av)
 		c_data->data[i].m2 = &c_data->mutexes[i];
 		pthread_create(&c_data->threads[i], NULL, thread_func, &c_data->data[i]);
 		pthread_create(&c_data->countdown_threads[i], NULL, ft_cooldown, &c_data->data[i]);
+		pthread_create(&c_data->threads[i], NULL, is_burn, &c_data->data[i]);
 		i++;
 	}
 }
@@ -40,11 +56,12 @@ int	ft_set_data(t_code_data	*c_data, t_av av)
 {
 	c_data->threads = malloc(sizeof(pthread_t) * av.num_cod);
 	c_data->countdown_threads = malloc(sizeof(pthread_t) * av.num_cod);
+	c_data->burn_threads = malloc(sizeof(pthread_t) * av.num_cod);
 	c_data->mutexes = malloc(sizeof(t_mutex_cooldown) * av.num_cod);
 	c_data->data = malloc(sizeof(t_thread_data) * av.num_cod);
 	c_data->countdown_cond = malloc(sizeof(pthread_cond_t) * av.num_cod);
 	c_data->completed = malloc(sizeof(int) * av.num_cod);
-	if (!c_data->mutexes || !c_data->data
+	if (!c_data->mutexes || !c_data->data || !c_data->burn_threads
 		|| !c_data->countdown_cond || !c_data->completed
 		|| !c_data->threads || !c_data->countdown_threads)
 		return (-1);
@@ -76,10 +93,13 @@ void	ft_setup(t_av av)
 {
 	int			i;
 	t_code_data	c_data;
+	int			burn;
 
 	i = ft_set_data(&c_data, av);
 	if (i == -1)
 		return ;
+	burn = 0;
+	c_data.burn = &burn;
 	ft_mutex_cond_setup(&c_data, av);
 	threads_creation(&c_data, av);
 	i = 0;
@@ -92,6 +112,11 @@ void	ft_setup(t_av av)
 	while (i < av.num_cod)
 	{
 		pthread_join(c_data.countdown_threads[i], NULL);
+		i++;
+	}
+	while (i < av.num_cod)
+	{
+		pthread_join(c_data.burn_threads[i], NULL);
 		i++;
 	}
 	return (free(c_data.threads), free(c_data.mutexes), free(c_data.data), free(c_data.countdown_cond), free(c_data.completed), free(c_data.countdown_threads));
