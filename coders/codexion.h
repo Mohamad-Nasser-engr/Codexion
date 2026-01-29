@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:07:42 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/28 13:30:54 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 10:31:24 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,5 +45,8 @@ typedef struct s_thread_data {
 	struct timeval		start;
 	int					*completed;
 }	t_thread_data;
+
+void	*ft_cooldown(void	*arg);
+void	*thread_func(void *arg);
 
 #endif

@@ -6,7 +6,7 @@
 #    By: monasser <monasser@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/01/27 15:04:07 by monasser          #+#    #+#              #
-#    Updated: 2026/01/28 16:08:32 by monasser         ###   ########.fr        #
+#    Updated: 2026/01/29 10:33:15 by monasser         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -15,7 +15,7 @@ NAME = codexion
 CC = cc
 CFLAGS = -Wall -Wextra -Werror -pthread
 
-SRCS = coders/main.c
+SRCS = coders/main.c coders/utils.c
 
 OBJS = $(SRCS:.c=.o)
 
