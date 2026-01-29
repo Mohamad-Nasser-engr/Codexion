@@ -6,34 +6,11 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 13:42:01 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 14:38:21 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
-void	cooldown_threads_creation(t_code_data *c_data, t_av av)
-{
-	int				i;
-	struct timeval	start;
-
-	i = 0;
-	gettimeofday(&start, NULL);
-	while (i < av.num_cod)
-	{
-		c_data->data[i].id = i + 1;
-		c_data->data[i].av = av;
-		c_data->data[i].start = start;
-		c_data->data[i].completed = c_data->completed;
-		if (i == 0)
-			c_data->data[i].m1 = &c_data->mutexes[av.num_cod - 1];
-		else
-			c_data->data[i].m1 = &c_data->mutexes[i - 1];
-		c_data->data[i].m2 = &c_data->mutexes[i];
-		pthread_create(&c_data->countdown_threads[i], NULL, ft_cooldown, &c_data->data[i]);
-		i++;
-	}
-}
 
 void	threads_creation(t_code_data *c_data, t_av av)
 {
@@ -54,6 +31,7 @@ void	threads_creation(t_code_data *c_data, t_av av)
 			c_data->data[i].m1 = &c_data->mutexes[i - 1];
 		c_data->data[i].m2 = &c_data->mutexes[i];
 		pthread_create(&c_data->threads[i], NULL, thread_func, &c_data->data[i]);
+		pthread_create(&c_data->countdown_threads[i], NULL, ft_cooldown, &c_data->data[i]);
 		i++;
 	}
 }
