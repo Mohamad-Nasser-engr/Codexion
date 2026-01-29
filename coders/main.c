@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 11:05:09 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/29 11:32:48 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,10 +32,7 @@ pthread_t	*cooldown_threads_creation(t_thread_data	*data, int *completed,
 			data[i].m1 = &mutexes[av.num_cod - 1];
 		else
 			data[i].m1 = &mutexes[i - 1];
-		if (i == 0)
-			data[i].m2 = &mutexes[0];
-		else
-			data[i].m2 = &mutexes[i];
+		data[i].m2 = &mutexes[i];
 		pthread_create(&threads[i], NULL, ft_cooldown, &data[i]);
 		i++;
 	}
@@ -62,10 +59,7 @@ pthread_t	*threads_creation(t_thread_data	*data, int *completed,
 			data[i].m1 = &mutexes[av.num_cod - 1];
 		else
 			data[i].m1 = &mutexes[i - 1];
-		if (i == 0)
-			data[i].m2 = &mutexes[0];
-		else
-			data[i].m2 = &mutexes[i];
+		data[i].m2 = &mutexes[i];
 		pthread_create(&threads[i], NULL, thread_func, &data[i]);
 		i++;
 	}

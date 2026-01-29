@@ -6,7 +6,7 @@
 #    By: monasser <monasser@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/01/27 15:04:07 by monasser          #+#    #+#              #
-#    Updated: 2026/01/29 10:33:15 by monasser         ###   ########.fr        #
+#    Updated: 2026/01/29 13:26:23 by monasser         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -19,6 +19,8 @@ SRCS = coders/main.c coders/utils.c
 
 OBJS = $(SRCS:.c=.o)
 
+VALUES = 4 10 10 10 10 4 10 edf
+
 .c.o:
 	$(CC) $(CFLAGS) -c $< -o $(<:.c=.o)
 
@@ -28,10 +30,10 @@ $(NAME): $(OBJS)
 all: $(NAME)
 
 run: $(NAME)
-	./codexion 4 4 2000 3000 4000 2 1000 4
+	./$(NAME) $(VALUES)
 
 run-val: $(NAME)
-	valgrind --leak-check=full ./codexion 4 4 2000 3000 4000 2 1000 4
+	valgrind --leak-check=full ./$(NAME) $(VALUES)
 
 clean:
 	rm -rf $(OBJS)
