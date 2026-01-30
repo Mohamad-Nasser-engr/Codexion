@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/29 10:28:49 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 14:59:45 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 15:34:04 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ void	*is_burn(void *arg)
 		ts.tv_sec = target_ms / 1000;
 		ts.tv_nsec = (target_ms % 1000) * 1000000;
 		res = pthread_cond_timedwait(data->burn_cond, data->burn_mutex, &ts);
-		if (!*(data->burn) && res == ETIMEDOUT)
+		if (!*(data->burn) && res == ETIMEDOUT && !is_everyone_done(data))
 		{
 			*(data->burn) = 1;
 			printf("%ld %d burned out\n",
