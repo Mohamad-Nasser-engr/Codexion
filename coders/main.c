@@ -6,58 +6,13 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 13:05:36 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 13:41:45 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	*is_burn(void *arg)
-{
-	t_thread_data	*data;
-	struct timespec	ts;
-	int				res;
-	long			target_ms;
-
-	data = (t_thread_data *) arg;
-	while (!*(data->burn) && !is_everyone_done(data))
-	{
-		pthread_mutex_lock(data->burn_mutex);
-		target_ms = ((data->last_compile.tv_sec * 1000)
-				+ (data->last_compile.tv_usec / 1000) + data->av.t_burn);
-		ts.tv_sec = target_ms / 1000;
-		ts.tv_nsec = (target_ms % 1000) * 1000000;
-		res = pthread_cond_timedwait(data->burn_cond, data->burn_mutex, &ts);
-		if (!*(data->burn) && res == ETIMEDOUT)
-		{
-			*(data->burn) = 1;
-			printf("%ld %d burned out\n",
-				ft_calculate_time(data->start), data->id);
-		}
-		pthread_mutex_unlock(data->burn_mutex);
-	}
-	return (NULL);
-}
-
-void	ft_set_thread_data(int i, t_code_data *c_data,
-	t_av av, struct timeval start)
-{
-	c_data->data[i].id = i + 1;
-	c_data->data[i].av = av;
-	c_data->data[i].start = start;
-	c_data->data[i].last_compile = start;
-	c_data->data[i].completed = c_data->completed;
-	c_data->data[i].burn = c_data->burn;
-	c_data->data[i].burn_mutex = &c_data->burn_mutex[i];
-	c_data->data[i].burn_cond = &c_data->burn_cond[i];
-	if (i == 0)
-		c_data->data[i].m1 = &c_data->mutexes[av.num_cod - 1];
-	else
-		c_data->data[i].m1 = &c_data->mutexes[i - 1];
-	c_data->data[i].m2 = &c_data->mutexes[i];
-}
-
-void	threads_creation(t_code_data *c_data, t_av av)
+static void	threads_creation(t_code_data *c_data, t_av av)
 {
 	int				i;
 	struct timeval	start;
@@ -77,27 +32,7 @@ void	threads_creation(t_code_data *c_data, t_av av)
 	}
 }
 
-int	ft_set_data(t_code_data	*c_data, t_av av)
-{
-	c_data->threads = malloc(sizeof(pthread_t) * av.num_cod);
-	c_data->countdown_threads = malloc(sizeof(pthread_t) * av.num_cod);
-	c_data->burn_threads = malloc(sizeof(pthread_t) * av.num_cod);
-	c_data->mutexes = malloc(sizeof(t_mutex_cooldown) * av.num_cod);
-	c_data->data = malloc(sizeof(t_thread_data) * av.num_cod);
-	c_data->countdown_cond = malloc(sizeof(pthread_cond_t) * av.num_cod);
-	c_data->completed = malloc(sizeof(int) * av.num_cod);
-	c_data->burn_mutex = malloc(sizeof(t_mutex_cooldown) * av.num_cod);
-	c_data->burn_cond = malloc(sizeof(pthread_cond_t) * av.num_cod);
-	if (!c_data->mutexes || !c_data->data || !c_data->burn_threads
-		|| !c_data->countdown_cond || !c_data->completed
-		|| !c_data->threads || !c_data->countdown_threads
-		|| !c_data->burn_mutex || !c_data->burn_cond)
-		return (-1);
-	memset(c_data->completed, 0, av.num_cod * sizeof(int));
-	return (0);
-}
-
-void	ft_mutex_cond_setup(t_code_data	*c_data, t_av av)
+static void	ft_mutex_cond_setup(t_code_data	*c_data, t_av av)
 {
 	int	i;
 
@@ -119,7 +54,7 @@ void	ft_mutex_cond_setup(t_code_data	*c_data, t_av av)
 	}
 }
 
-void	ft_threads_join(t_code_data *c_data, t_av av)
+static void	ft_threads_join(t_code_data *c_data, t_av av)
 {
 	int	i;
 
@@ -142,7 +77,7 @@ void	ft_threads_join(t_code_data *c_data, t_av av)
 	}
 }
 
-void	ft_setup(t_av av)
+static void	ft_setup(t_av av)
 {
 	int			i;
 	t_code_data	c_data;
