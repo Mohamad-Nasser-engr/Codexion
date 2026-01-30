@@ -6,7 +6,7 @@
 #    By: monasser <monasser@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/01/27 15:04:07 by monasser          #+#    #+#              #
-#    Updated: 2026/01/30 15:35:21 by monasser         ###   ########.fr        #
+#    Updated: 2026/01/30 16:48:50 by monasser         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -43,4 +43,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re bonus
+.PHONY: all clean fclean re bonus run run-val
