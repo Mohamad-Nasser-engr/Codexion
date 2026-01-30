@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/30 13:27:57 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 13:42:39 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 14:11:03 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,10 +26,13 @@ void	ft_thread_lock(t_thread_data *data)
 	}
 }
 
-void	ft_thread_unlock_broad(t_thread_data *data)
+void	ft_thread_unlock_broad(t_thread_data *data, int is_locked)
 {
-	pthread_mutex_unlock(&(data->m1->mutex));
-	pthread_mutex_unlock(&(data->m2->mutex));
+	if (is_locked)
+	{
+		pthread_mutex_unlock(&(data->m1->mutex));
+		pthread_mutex_unlock(&(data->m2->mutex));
+	}
 	pthread_cond_broadcast(&data->m1->cond);
 	pthread_cond_broadcast(&data->m2->cond);
 }

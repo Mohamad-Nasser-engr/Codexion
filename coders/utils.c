@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/30 13:32:27 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 13:44:32 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 14:56:07 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,4 +71,24 @@ long	ft_calculate_time(struct timeval start)
 	sec = (current_time.tv_sec - start.tv_sec) * 1000;
 	usec = (current_time.tv_usec - start.tv_usec) / 1000;
 	return (sec + usec);
+}
+
+void	threads_creation(t_code_data *c_data, t_av av)
+{
+	int				i;
+	struct timeval	start;
+
+	i = 0;
+	gettimeofday(&start, NULL);
+	while (i < av.num_cod)
+	{
+		ft_set_thread_data(i, c_data, av, start);
+		pthread_create(&c_data->threads[i], NULL,
+			thread_func, &c_data->data[i]);
+		pthread_create(&c_data->countdown_threads[i], NULL,
+			ft_cooldown, &c_data->data[i]);
+		pthread_create(&c_data->burn_threads[i], NULL,
+			is_burn, &c_data->data[i]);
+		i++;
+	}
 }

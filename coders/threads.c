@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/29 10:28:49 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 13:44:19 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 14:59:45 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,20 +66,24 @@ void	*thread_func(void *arg)
 {
 	t_thread_data	*data;
 	t_av			av;
+	int				is_locked;
 
 	data = (t_thread_data *) arg;
 	av = data->av;
+	is_locked = 0;
 	while (!is_everyone_done(data) && !*(data->burn))
 	{
 		ft_thread_lock(data);
+		is_locked = 1;
 		while (!*(data->burn) && !data->m1->ready && !is_everyone_done(data))
 			pthread_cond_wait(&data->m1->cond, &data->m1->mutex);
 		while (!*(data->burn) && !data->m2->ready && !is_everyone_done(data))
 			pthread_cond_wait(&data->m2->cond, &data->m2->mutex);
 		ft_comp(data);
-		ft_thread_unlock_broad(data);
+		ft_thread_unlock_broad(data, is_locked);
+		is_locked = 0;
 		ft_deb_ref(data);
 	}
-	ft_thread_unlock_broad(data);
+	ft_thread_unlock_broad(data, is_locked);
 	return (NULL);
 }

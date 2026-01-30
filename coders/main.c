@@ -6,31 +6,11 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 13:41:45 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 14:56:37 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
-static void	threads_creation(t_code_data *c_data, t_av av)
-{
-	int				i;
-	struct timeval	start;
-
-	i = 0;
-	gettimeofday(&start, NULL);
-	while (i < av.num_cod)
-	{
-		ft_set_thread_data(i, c_data, av, start);
-		pthread_create(&c_data->threads[i], NULL,
-			thread_func, &c_data->data[i]);
-		pthread_create(&c_data->countdown_threads[i], NULL,
-			ft_cooldown, &c_data->data[i]);
-		pthread_create(&c_data->burn_threads[i], NULL,
-			is_burn, &c_data->data[i]);
-		i++;
-	}
-}
 
 static void	ft_mutex_cond_setup(t_code_data	*c_data, t_av av)
 {
@@ -70,11 +50,37 @@ static void	ft_threads_join(t_code_data *c_data, t_av av)
 		pthread_join(c_data->countdown_threads[i], NULL);
 		i++;
 	}
+	i = 0;
 	while (i < av.num_cod)
 	{
 		pthread_join(c_data->burn_threads[i], NULL);
 		i++;
 	}
+}
+
+static void	ft_destroy(t_code_data *c_data, t_av av)
+{
+	int	i;
+
+	i = 0;
+	while (i < av.num_cod)
+	{
+		pthread_mutex_destroy(&c_data->burn_mutex[i]);
+		pthread_mutex_destroy(&c_data->mutexes[i].mutex);
+		i++;
+	}
+	i = 0;
+	while (i < av.num_cod)
+	{
+		pthread_cond_destroy(&c_data->burn_cond[i]);
+		pthread_cond_destroy(&c_data->mutexes[i].cond);
+		i++;
+	}
+	return (free(c_data->threads), free(c_data->mutexes),
+		free(c_data->data), free(c_data->countdown_cond),
+		free(c_data->completed), free(c_data->countdown_threads),
+		free(c_data->burn_cond), free(c_data->burn_mutex),
+		free(c_data->burn_threads));
 }
 
 static void	ft_setup(t_av av)
@@ -91,9 +97,7 @@ static void	ft_setup(t_av av)
 	ft_mutex_cond_setup(&c_data, av);
 	threads_creation(&c_data, av);
 	ft_threads_join(&c_data, av);
-	return (free(c_data.threads), free(c_data.mutexes),
-		free(c_data.data), free(c_data.countdown_cond),
-		free(c_data.completed), free(c_data.countdown_threads));
+	return (ft_destroy(&c_data, av));
 }
 
 int	main(int argc, char **argv)

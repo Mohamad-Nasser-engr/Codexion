@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:07:42 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 13:40:09 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 14:56:27 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,8 +74,9 @@ int			ft_set_data(t_code_data	*c_data, t_av av);
 void		ft_set_thread_data(int i, t_code_data *c_data,
 				t_av av, struct timeval start);
 void		ft_thread_lock(t_thread_data *data);
-void		ft_thread_unlock_broad(t_thread_data *data);
+void		ft_thread_unlock_broad(t_thread_data *data, int is_locked);
 void		ft_comp(t_thread_data *data);
 void		ft_deb_ref(t_thread_data *data);
+void		threads_creation(t_code_data *c_data, t_av av);
 
 #endif
