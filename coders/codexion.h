@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:07:42 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/29 17:19:22 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 10:47:49 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@
 # include <pthread.h>
 # include <stdlib.h>
 # include <sys/time.h>
-#include <errno.h>
+# include <errno.h>
 # include <string.h>
 
 typedef struct s_av {
@@ -46,10 +46,8 @@ typedef struct s_thread_data {
 	struct timeval		start;
 	int					*completed;
 	int					*burn;
-	//
-	pthread_mutex_t	burn_mutex; // specific mut
-	pthread_cond_t	burn_cond;
-	//
+	pthread_mutex_t		burn_mutex;
+	pthread_cond_t		burn_cond;
 }	t_thread_data;
 
 typedef struct s_code_data {
@@ -61,16 +59,14 @@ typedef struct s_code_data {
 	pthread_cond_t		*countdown_cond;
 	int					*completed;
 	int					*burn;
-	//
-	pthread_mutex_t	*burn_mutex; // list of mut burn
-	pthread_cond_t	*burn_cond;
-	//
+	pthread_mutex_t		*burn_mutex;
+	pthread_cond_t		*burn_cond;
 }	t_code_data;
 
 void		*ft_cooldown(void	*arg);
 void		*thread_func(void *arg);
 t_av		ft_init_av(char **argv);
-int	is_everyone_done(int num_coders, int req, int *completed);
-long	ft_calculate_time(struct timeval start);
+int			is_everyone_done(int num_coders, int req, int *completed);
+long		ft_calculate_time(struct timeval start);
 
 #endif
