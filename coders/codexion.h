@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:07:42 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 10:47:49 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 12:01:59 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,10 +44,11 @@ typedef struct s_thread_data {
 	t_mutex_cooldown	*m2;
 	t_av				av;
 	struct timeval		start;
+	struct timeval		last_compile;
 	int					*completed;
 	int					*burn;
-	pthread_mutex_t		burn_mutex;
-	pthread_cond_t		burn_cond;
+	pthread_mutex_t		*burn_mutex;
+	pthread_cond_t		*burn_cond;
 }	t_thread_data;
 
 typedef struct s_code_data {
