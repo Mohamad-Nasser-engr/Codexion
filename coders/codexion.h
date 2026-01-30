@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:07:42 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 12:01:59 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 13:04:27 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,7 @@ typedef struct s_code_data {
 void		*ft_cooldown(void	*arg);
 void		*thread_func(void *arg);
 t_av		ft_init_av(char **argv);
-int			is_everyone_done(int num_coders, int req, int *completed);
+int			is_everyone_done(t_thread_data	*data);
 long		ft_calculate_time(struct timeval start);
 
 #endif

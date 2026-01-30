@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 12:19:13 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 13:05:36 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,8 +20,7 @@ void	*is_burn(void *arg)
 	long			target_ms;
 
 	data = (t_thread_data *) arg;
-	while (!*(data->burn)
-		&& !is_everyone_done(data->av.num_cod, data->av.req, data->completed))
+	while (!*(data->burn) && !is_everyone_done(data))
 	{
 		pthread_mutex_lock(data->burn_mutex);
 		target_ms = ((data->last_compile.tv_sec * 1000)
