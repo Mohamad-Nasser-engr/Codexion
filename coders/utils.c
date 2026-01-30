@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/29 10:28:49 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 12:28:16 by monasser         ###   ########.fr       */
+/*   Updated: 2026/01/30 12:40:29 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,9 +79,38 @@ long	ft_calculate_time(struct timeval start)
 	return (sec + usec);
 }
 
-void	ft_thread_unlock_broad()
+void	ft_thread_lock(t_thread_data *data)
 {
-	
+	if (data->id == 1)
+	{
+		pthread_mutex_lock(&(data->m1->mutex));
+		pthread_mutex_lock(&(data->m2->mutex));
+	}
+	else
+	{
+		pthread_mutex_lock(&(data->m2->mutex));
+		pthread_mutex_lock(&(data->m1->mutex));
+	}
+}
+
+void	ft_thread_unlock_broad(t_thread_data *data)
+{
+	pthread_mutex_unlock(&(data->m1->mutex));
+	pthread_mutex_unlock(&(data->m2->mutex));
+	pthread_cond_broadcast(&data->m1->cond);
+	pthread_cond_broadcast(&data->m2->cond);
+}
+
+void	ft_deb_ref(t_thread_data *data)
+{
+	if (*(data->burn))
+			return ;
+		printf("%ld %d is debugging\n", ft_calculate_time(data->start), data->id);
+		usleep(data->av.t_debug * 1000);
+		if (*(data->burn))
+			return ;
+		printf("%ld %d  is refactoring\n", ft_calculate_time(data->start), data->id);
+		usleep(data->av.t_refac * 1000);
 }
 
 void	*thread_func(void *arg)
@@ -94,16 +123,7 @@ void	*thread_func(void *arg)
 	while (!is_everyone_done(av.num_cod, av.req, data->completed)
 		&& !*(data->burn))
 	{
-		if (data->id == 1)
-		{
-			pthread_mutex_lock(&(data->m1->mutex));
-			pthread_mutex_lock(&(data->m2->mutex));
-		}
-		else
-		{
-			pthread_mutex_lock(&(data->m2->mutex));
-			pthread_mutex_lock(&(data->m1->mutex));
-		}
+		ft_thread_lock(data);
 		while (data->m1->ready == 0 && !is_everyone_done(data->av.num_cod, data->av.req, data->completed) && !*(data->burn))
 			pthread_cond_wait(&data->m1->cond, &data->m1->mutex);
 		while (data->m2->ready == 0 && !is_everyone_done(data->av.num_cod, data->av.req, data->completed) && !*(data->burn))
@@ -123,22 +143,17 @@ void	*thread_func(void *arg)
 		data->m1->ready = 0;
 		data->m2->ready = 0;
 		(data->completed)[data->id - 1]++;
-		pthread_mutex_unlock(&(data->m1->mutex));
-		pthread_mutex_unlock(&(data->m2->mutex));
-		pthread_cond_broadcast(&data->m1->cond);
-		pthread_cond_broadcast(&data->m2->cond);
-		if (*(data->burn))
-			break ;
-		printf("%ld %d is debugging\n", ft_calculate_time(data->start), data->id);
-		usleep(av.t_debug * 1000);
-		if (*(data->burn))
-			break ;
-		printf("%ld %d  is refactoring\n", ft_calculate_time(data->start), data->id);
-		usleep(av.t_refac * 1000);
+		ft_thread_unlock_broad(data);
+		ft_deb_ref(data);
+		// if (*(data->burn))
+		// 	break ;
+		// printf("%ld %d is debugging\n", ft_calculate_time(data->start), data->id);
+		// usleep(av.t_debug * 1000);
+		// if (*(data->burn))
+		// 	break ;
+		// printf("%ld %d  is refactoring\n", ft_calculate_time(data->start), data->id);
+		// usleep(av.t_refac * 1000);
 	}
-	pthread_mutex_unlock(&(data->m1->mutex));
-	pthread_mutex_unlock(&(data->m2->mutex));
-	pthread_cond_broadcast(&data->m1->cond);
-	pthread_cond_broadcast(&data->m2->cond);
+	ft_thread_unlock_broad(data);
 	return (NULL);
 }
