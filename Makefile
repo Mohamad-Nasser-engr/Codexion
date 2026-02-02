@@ -6,7 +6,7 @@
 #    By: monasser <monasser@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/01/27 15:04:07 by monasser          #+#    #+#              #
-#    Updated: 2026/02/02 18:28:58 by monasser         ###   ########.fr        #
+#    Updated: 2026/02/02 18:38:05 by monasser         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -19,7 +19,7 @@ SRCS = coders/main.c coders/utils.c coders/threads.c coders/thread_utils.c coder
 
 OBJS = $(SRCS:.c=.o)
 
-VALUES = 10 250 10 20 10 10 10 edf
+VALUES = 10 250 10 20 10 10 10 fifo
 
 .c.o:
 	$(CC) $(CFLAGS) -c $< -o $(<:.c=.o)

@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/02/02 17:39:04 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/02 18:37:41 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,6 +113,11 @@ int	main(int argc, char **argv)
 		if (av.num_cod <= 1)
 		{
 			write(1, "Error: Not enough Coders/Dongles", 27);
+			return (0);
+		}
+		if (strcmp(av.sch, "fifo") != 0 && strcmp(av.sch, "edf") != 0)
+		{
+			write(1, "Error: Invalid Scheduler", 24);
 			return (0);
 		}
 		ft_setup(av);
