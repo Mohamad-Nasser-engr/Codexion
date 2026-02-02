@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 14:56:37 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/02 17:39:04 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,11 +92,14 @@ static void	ft_setup(t_av av)
 	i = ft_set_data(&c_data, av);
 	if (i == -1)
 		return ;
+	if (init_scheduler(&c_data, av.num_cod) == -1)
+		return ;
 	burn = 0;
 	c_data.burn = &burn;
 	ft_mutex_cond_setup(&c_data, av);
 	threads_creation(&c_data, av);
 	ft_threads_join(&c_data, av);
+	destroy_scheduler(&c_data);
 	return (ft_destroy(&c_data, av));
 }
 

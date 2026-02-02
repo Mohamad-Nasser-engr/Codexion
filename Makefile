@@ -6,7 +6,7 @@
 #    By: monasser <monasser@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/01/27 15:04:07 by monasser          #+#    #+#              #
-#    Updated: 2026/01/30 16:48:50 by monasser         ###   ########.fr        #
+#    Updated: 2026/02/02 18:28:58 by monasser         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -15,11 +15,11 @@ NAME = codexion
 CC = cc
 CFLAGS = -Wall -Wextra -Werror -pthread
 
-SRCS = coders/main.c coders/utils.c coders/threads.c coders/thread_utils.c
+SRCS = coders/main.c coders/utils.c coders/threads.c coders/thread_utils.c coders/scheduler.c coders/scheduler_utils.c
 
 OBJS = $(SRCS:.c=.o)
 
-VALUES = 4 100 10 10 10 4 10 edf
+VALUES = 10 250 10 20 10 10 10 edf
 
 .c.o:
 	$(CC) $(CFLAGS) -c $< -o $(<:.c=.o)

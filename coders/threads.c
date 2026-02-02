@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/29 10:28:49 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 15:34:04 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/02 17:39:08 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,6 +73,7 @@ void	*thread_func(void *arg)
 	is_locked = 0;
 	while (!is_everyone_done(data) && !*(data->burn))
 	{
+		wait_scheduler(data->args, data);
 		ft_thread_lock(data);
 		is_locked = 1;
 		while (!*(data->burn) && !data->m1->ready && !is_everyone_done(data))

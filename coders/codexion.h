@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:07:42 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 14:56:27 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/02 18:24:33 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,9 @@
 # include <sys/time.h>
 # include <errno.h>
 # include <string.h>
+# include <limits.h>
+
+typedef struct s_code_data	t_code_data;
 
 typedef struct s_av {
 	int		num_cod;
@@ -31,6 +34,14 @@ typedef struct s_av {
 	int		d_cool;
 	char	*sch;
 }	t_av;
+
+typedef struct s_sched {
+	pthread_mutex_t	mutex;
+	pthread_cond_t	cond;
+	int				*queue;
+	int				queue_size;
+	int				*waiting;
+}	t_sched;
 
 typedef struct s_mutex_cooldown {
 	pthread_mutex_t	mutex;
@@ -49,6 +60,7 @@ typedef struct s_thread_data {
 	int					*burn;
 	pthread_mutex_t		*burn_mutex;
 	pthread_cond_t		*burn_cond;
+	t_code_data			*args;
 }	t_thread_data;
 
 typedef struct s_code_data {
@@ -62,6 +74,7 @@ typedef struct s_code_data {
 	int					*burn;
 	pthread_mutex_t		*burn_mutex;
 	pthread_cond_t		*burn_cond;
+	t_sched				sched;
 }	t_code_data;
 
 void		*ft_cooldown(void	*arg);
@@ -78,5 +91,9 @@ void		ft_thread_unlock_broad(t_thread_data *data, int is_locked);
 void		ft_comp(t_thread_data *data);
 void		ft_deb_ref(t_thread_data *data);
 void		threads_creation(t_code_data *c_data, t_av av);
+int			init_scheduler(t_code_data *args, int count);
+void		destroy_scheduler(t_code_data *args);
+void		wait_scheduler(t_code_data *args, t_thread_data *data);
+void		ft_help(t_code_data *args);
 
 #endif

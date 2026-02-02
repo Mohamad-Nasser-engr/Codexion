@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/30 13:27:57 by monasser          #+#    #+#             */
-/*   Updated: 2026/01/30 14:11:03 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/02 17:39:07 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,6 +81,7 @@ void	ft_set_thread_data(int i, t_code_data *c_data,
 	c_data->data[i].burn = c_data->burn;
 	c_data->data[i].burn_mutex = &c_data->burn_mutex[i];
 	c_data->data[i].burn_cond = &c_data->burn_cond[i];
+	c_data->data[i].args = c_data;
 	if (i == 0)
 		c_data->data[i].m1 = &c_data->mutexes[av.num_cod - 1];
 	else
