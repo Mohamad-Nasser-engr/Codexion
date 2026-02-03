@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/02/02 18:37:41 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/03 11:19:50 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,6 +89,12 @@ static void	ft_setup(t_av av)
 	t_code_data	c_data;
 	int			burn;
 
+	if (av.t_burn < 0 || av.t_comp < 0 || av.t_debug < 0
+		|| av.t_refac < 0 || av.req < 0 || av.d_cool < 0)
+	{
+		write(1, "Error: Times and req must be positive", 37);
+		return ;
+	}
 	i = ft_set_data(&c_data, av);
 	if (i == -1)
 		return ;
@@ -112,7 +118,7 @@ int	main(int argc, char **argv)
 		av = ft_init_av(argv);
 		if (av.num_cod <= 1)
 		{
-			write(1, "Error: Not enough Coders/Dongles", 27);
+			write(1, "Error: Not enough Coders/Dongles", 32);
 			return (0);
 		}
 		if (strcmp(av.sch, "fifo") != 0 && strcmp(av.sch, "edf") != 0)
