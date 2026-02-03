@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:08:40 by monasser          #+#    #+#             */
-/*   Updated: 2026/02/03 11:19:50 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/03 11:48:15 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,7 +92,7 @@ static void	ft_setup(t_av av)
 	if (av.t_burn < 0 || av.t_comp < 0 || av.t_debug < 0
 		|| av.t_refac < 0 || av.req < 0 || av.d_cool < 0)
 	{
-		write(1, "Error: Times and req must be positive", 37);
+		write(1, "Error: Invalid Arguments\n", 26);
 		return ;
 	}
 	i = ft_set_data(&c_data, av);
@@ -115,20 +115,22 @@ int	main(int argc, char **argv)
 
 	if (argc == 9)
 	{
+		if (input_validate(argv) == -1)
+			return (0);
 		av = ft_init_av(argv);
 		if (av.num_cod <= 1)
 		{
-			write(1, "Error: Not enough Coders/Dongles", 32);
+			write(1, "Error: Invalid Arguments\n", 26);
 			return (0);
 		}
 		if (strcmp(av.sch, "fifo") != 0 && strcmp(av.sch, "edf") != 0)
 		{
-			write(1, "Error: Invalid Scheduler", 24);
+			write(1, "Error: Invalid Arguments\n", 26);
 			return (0);
 		}
 		ft_setup(av);
 	}
 	else
-		write(1, "Error: Not enough arguments", 27);
+		write(1, "Error: Not enough arguments\n", 28);
 	return (0);
 }

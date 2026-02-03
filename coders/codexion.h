@@ -6,7 +6,7 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/23 11:07:42 by monasser          #+#    #+#             */
-/*   Updated: 2026/02/02 18:24:33 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/03 11:43:09 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,5 +95,6 @@ int			init_scheduler(t_code_data *args, int count);
 void		destroy_scheduler(t_code_data *args);
 void		wait_scheduler(t_code_data *args, t_thread_data *data);
 void		ft_help(t_code_data *args);
+int			input_validate(char **argv);
 
 #endif

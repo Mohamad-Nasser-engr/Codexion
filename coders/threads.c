@@ -6,11 +6,44 @@
 /*   By: monasser <monasser@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/29 10:28:49 by monasser          #+#    #+#             */
-/*   Updated: 2026/02/02 17:39:08 by monasser         ###   ########.fr       */
+/*   Updated: 2026/02/03 12:00:01 by monasser         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+static int	ft_isdigit(char *s)
+{
+	int	i;
+
+	i = 0;
+	while (s[i])
+	{
+		if (s[i] < '0' || s[i] > '9')
+		{
+			return (0);
+		}
+		i++;
+	}
+	return (1);
+}
+
+int	input_validate(char **argv)
+{
+	int	i;
+
+	i = 1;
+	while (argv[i])
+	{
+		if (ft_isdigit(argv[i]) == 0 && i != 8)
+		{
+			write(1, "Error: Invalid Arguments\n", 26);
+			return (-1);
+		}
+		i++;
+	}
+	return (1);
+}
 
 void	*is_burn(void *arg)
 {
@@ -86,5 +119,6 @@ void	*thread_func(void *arg)
 		ft_deb_ref(data);
 	}
 	ft_thread_unlock_broad(data, is_locked);
+	pthread_cond_broadcast(data->burn_cond);
 	return (NULL);
 }
